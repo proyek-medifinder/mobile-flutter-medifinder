@@ -434,7 +434,8 @@ String friendlyAuthError(Object error) {
       return 'Proses masuk Google dibatalkan.';
     }
     final detail = error.description ?? error.code.name;
-    if (error.code == GoogleSignInExceptionCode.developerError) {
+    if (error.code == GoogleSignInExceptionCode.clientConfigurationError ||
+        error.code == GoogleSignInExceptionCode.providerConfigurationError) {
       return 'Login Google gagal (Developer Error / Code 10): SHA-1 laptop Anda belum didaftarkan di Google Cloud Console.';
     }
     return 'Gagal masuk Google [$detail]. Pastikan akun sudah didaftarkan di Google Cloud.';

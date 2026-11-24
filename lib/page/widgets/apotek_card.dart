@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:medifinder/page/detail_apotek1.dart';
 import 'package:medifinder/page/widgets/clinical_widgets.dart';
 import 'package:medifinder/theme/app_ui.dart';
@@ -196,14 +197,28 @@ class ClinicalImage extends StatelessWidget {
                         ),
           )
           : _placeholder(context);
-  Widget _placeholder(BuildContext context) => Container(
-    color: AppUi.colors(context).softTeal,
-    child: Center(
-      child: Icon(
-        icon,
-        size: 44,
-        color: AppUi.colors(context).primaryText.withValues(alpha: .5),
+  Widget _placeholder(BuildContext context) {
+    if (icon == Icons.medication_outlined) {
+      return Container(
+        color: AppUi.colors(context).softTeal,
+        padding: const EdgeInsets.all(10),
+        child: Center(
+          child: SvgPicture.asset(
+            'assets/onboarding/medicine.svg',
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    }
+    return Container(
+      color: AppUi.colors(context).softTeal,
+      child: Center(
+        child: Icon(
+          icon,
+          size: 44,
+          color: AppUi.colors(context).primaryText.withValues(alpha: .5),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

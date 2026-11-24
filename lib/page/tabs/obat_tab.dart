@@ -242,8 +242,8 @@ class _MedicineCatalogCardState extends State<MedicineCatalogCard> {
                   child: SizedBox.square(
                     dimension: 76,
                     child: ClinicalImage(
-                      url: medicine.imageUrl ??
-                          (offers.isNotEmpty ? offers.first.pharmacy.imageUrl : null),
+                      url: medicine.imageUrl,
+                      icon: Icons.medication_outlined,
                     ),
                   ),
                 ),

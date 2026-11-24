@@ -334,5 +334,9 @@ String? _resolveImage(String? path) {
     final normalized = path.startsWith('/') ? path : '/$path';
     return '${ApiConfig.host}$normalized';
   }
+  if (path.startsWith('/uploads/') || path.startsWith('uploads/')) {
+    final normalized = path.startsWith('/') ? path : '/$path';
+    return '${ApiConfig.host}$normalized';
+  }
   return ApiConfig.storageUrl(path);
 }

@@ -1,7 +1,7 @@
 class ApiConfig {
   static const String host = String.fromEnvironment(
     'MEDIFINDER_API_BASE',
-    defaultValue: 'http://10.0.143.9:8000',
+    defaultValue: 'http://192.168.1.4:8000',
   );
   static const String apiBase = host;
   static const String authHost = host;
@@ -22,6 +22,12 @@ class ApiConfig {
     }
 
     final normalized = path.startsWith('/') ? path.substring(1) : path;
-    return '$host/storage/$normalized';
+    if (normalized.startsWith('uploads/')) {
+      return '$host/$normalized';
+    }
+    if (normalized.startsWith('public/')) {
+      return '$host/$normalized';
+    }
+    return '$host/uploads/$normalized';
   }
 }

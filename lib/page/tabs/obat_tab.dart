@@ -241,7 +241,10 @@ class _MedicineCatalogCardState extends State<MedicineCatalogCard> {
                   borderRadius: BorderRadius.circular(14),
                   child: SizedBox.square(
                     dimension: 76,
-                    child: ClinicalImage(url: medicine.imageUrl),
+                    child: ClinicalImage(
+                      url: medicine.imageUrl ??
+                          (offers.isNotEmpty ? offers.first.pharmacy.imageUrl : null),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

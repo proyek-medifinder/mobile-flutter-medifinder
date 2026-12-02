@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medifinder/page/login.dart';
 import 'package:medifinder/page/register.dart';
 import 'package:medifinder/page/onboarding.dart';
+import 'package:medifinder/page/widgets/auth/captcha_dialog.dart';
 import 'package:medifinder/services/onboarding_store.dart';
 import 'package:medifinder/services/auth_session_store.dart';
 import 'package:medifinder/services/auth_api_service.dart';
@@ -85,6 +86,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> completeCaptcha(WidgetTester tester, Type captchaType) async {
+    final captcha = find.byType(captchaType);
+    final handle = find.descendant(
+      of: captcha,
+      matching: find.byKey(const ValueKey('captcha-handle')),
+    );
+    final target = find.descendant(
+      of: captcha,
+      matching: find.byKey(const ValueKey('captcha-target')),
+    );
+    await tester.ensureVisible(handle);
+    await tester.pumpAndSettle();
+
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await drag.moveBy(const Offset(24, 0));
+    await tester.pump();
+    final distance = tester.getCenter(target).dx - tester.getCenter(handle).dx;
+    await drag.moveBy(Offset(distance, 0));
+    await drag.up();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets(
     'onboarding has three steps; completing opens registration and persists',
     (tester) async {
@@ -155,6 +179,9 @@ void main() {
     await tester.enterText(fields.at(2), 'Password123');
     await tester.enterText(fields.at(3), 'Password123');
     await tap(tester, 'Daftar Akun Baru');
+    expect(calls, isEmpty);
+    await completeCaptcha(tester, InlineCaptcha);
+    await tap(tester, 'Daftar Akun Baru');
     expect(calls, ['/register']);
     expect(find.byType(Login), findsOneWidget);
     expect(find.textContaining('Akun berhasil dibuat'), findsOneWidget);
@@ -179,6 +206,7 @@ void main() {
     await show(tester, Login(api: api, initialEmail: 'user@example.invalid'));
     await tap(tester, 'Lupa Kata Sandi?');
     await tap(tester, 'Kirim Tautan Reset');
+    await completeCaptcha(tester, SliderCaptchaDialog);
     expect(
       find.text('Jika email terdaftar, tautan akan dikirim.'),
       findsOneWidget,

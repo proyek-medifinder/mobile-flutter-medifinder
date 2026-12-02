@@ -251,6 +251,7 @@ class _InlineCaptchaState extends State<InlineCaptcha> {
 
                       // Target slot
                       Positioned(
+                        key: const ValueKey('captcha-target'),
                         left: _targetX,
                         top: _targetY,
                         child: Container(
@@ -394,6 +395,7 @@ class _InlineCaptchaState extends State<InlineCaptcha> {
                     Positioned(
                       left: _currentX,
                       child: GestureDetector(
+                        key: const ValueKey('captcha-handle'),
                         onHorizontalDragUpdate: _isSuccess
                             ? null
                             : (details) {
@@ -614,6 +616,7 @@ class _SliderCaptchaDialogState extends State<SliderCaptchaDialog> {
 
                       // Kotak Lubang Target (Slot)
                       Positioned(
+                        key: const ValueKey('captcha-target'),
                         left: _targetX,
                         top: _targetY,
                         child: Container(
@@ -784,6 +787,7 @@ class _SliderCaptchaDialogState extends State<SliderCaptchaDialog> {
                     Positioned(
                       left: _currentX,
                       child: GestureDetector(
+                        key: const ValueKey('captcha-handle'),
                         onHorizontalDragUpdate: _isSuccess
                             ? null
                             : (details) {

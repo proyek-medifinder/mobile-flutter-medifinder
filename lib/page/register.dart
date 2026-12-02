@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:medifinder/page/home.dart';
 import 'package:medifinder/page/login.dart';
 import 'package:medifinder/page/widgets/auth/auth_widgets.dart';
+import 'package:medifinder/page/widgets/auth/captcha_dialog.dart';
 import 'package:medifinder/services/auth_api_service.dart';
 import 'package:medifinder/services/auth_service.dart';
 import 'package:medifinder/services/auth_session_store.dart';
@@ -26,7 +27,9 @@ class _RegisterState extends State<Register> {
   bool _hidden = true,
       _confirmHidden = true,
       _busy = false,
-      _googleBusy = false;
+      _googleBusy = false,
+      _captchaVerified = false,
+      _showCaptchaError = false;
   String? _error;
   bool get _working => _busy || _googleBusy;
   bool get _long => _password.text.length >= 8;
@@ -67,6 +70,16 @@ class _RegisterState extends State<Register> {
     if (_working) return;
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
+
+    // Validasi verifikasi CAPTCHA inline yang ada di halaman
+    if (!_captchaVerified) {
+      setState(() {
+        _showCaptchaError = true;
+        _error = 'Silakan selesaikan verifikasi puzzle di bawah terlebih dahulu.';
+      });
+      return;
+    }
+
     setState(() {
       _busy = true;
       _error = null;
@@ -306,7 +319,23 @@ class _RegisterState extends State<Register> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
+                  InlineCaptcha(
+                    hasError: _showCaptchaError && !_captchaVerified,
+                    onVerified: (verified) {
+                      setState(() {
+                        _captchaVerified = verified;
+                        if (verified) {
+                          _showCaptchaError = false;
+                          if (_error ==
+                              'Silakan selesaikan verifikasi puzzle di bawah terlebih dahulu.') {
+                            _error = null;
+                          }
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 20),
                   AuthPrimaryButton(
                     label: 'Daftar Akun Baru',
                     onPressed: _working ? null : _register,

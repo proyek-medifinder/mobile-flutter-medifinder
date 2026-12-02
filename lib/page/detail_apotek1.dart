@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:medifinder/page/cart_page.dart';
 import 'package:medifinder/page/chatbot.dart';
 import 'package:medifinder/page/widgets/apotek_card.dart';
 import 'package:medifinder/page/widgets/auth/auth_widgets.dart';
 import 'package:medifinder/page/widgets/clinical_widgets.dart';
 import 'package:medifinder/providers.dart';
+import 'package:medifinder/providers/cart_provider.dart';
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:medifinder/utils/apotek_mapper.dart';
 
@@ -57,6 +59,23 @@ class _DetailApotek1State extends ConsumerState<DetailApotek1> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Keranjang Belanja',
+            icon: Badge(
+              isLabelVisible: ref.watch(cartItemCountProvider) > 0,
+              label: Text('${ref.watch(cartItemCountProvider)}'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body:
           a == null
@@ -420,6 +439,31 @@ class _DetailApotek1State extends ConsumerState<DetailApotek1> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: m.stock <= 0 ? null : () => _addToCart(m),
+                icon: const Icon(Icons.add_shopping_cart_rounded, size: 16),
+                label: Text(
+                  m.stock <= 0 ? 'Habis' : '+ Keranjang',
+                  style: AppUi.text(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppUi.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  minimumSize: const Size(0, 36),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -496,8 +540,83 @@ class _DetailApotek1State extends ConsumerState<DetailApotek1> {
                   color: AppUi.colors(context).secondary,
                 ),
               ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed:
+                      m.stock <= 0
+                          ? null
+                          : () {
+                            Navigator.pop(ctx);
+                            _addToCart(m);
+                          },
+                  icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
+                  label: Text(
+                    m.stock <= 0 ? 'Stok Habis' : 'Tambah ke Keranjang',
+                    style: AppUi.text(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppUi.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
   );
+
+  Future<void> _addToCart(ObatViewData m) async {
+    if (m.id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ID obat tidak tersedia untuk ditambahkan.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await ref.read(cartProvider.notifier).addItem(m.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${m.name} berhasil ditambahkan ke keranjang!'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1B8A5A),
+          action: SnackBarAction(
+            label: 'Lihat',
+            textColor: Colors.white,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              );
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceAll('Exception:', '').trim(),
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: AppUi.colors(context).error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 }

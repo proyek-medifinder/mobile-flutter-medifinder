@@ -94,7 +94,7 @@ void main() {
       expect(session, isNotNull);
       await AuthSessionStore(api: api).save(session!, provider: 'google');
       expect(calls, ['POST /google-login', 'GET /me']);
-      expect(prefs.getString('auth_token'), backendToken);
+      expect(await AuthSessionStore.getStoredToken(), backendToken);
       expect(prefs.getString('auth_provider'), 'google');
       expect(prefs.getString('full_name'), 'Nama Backend');
       expect(
@@ -146,6 +146,23 @@ void main() {
       AuthService(google: FakeGoogleIdentity(), api: api).signInWithGoogle(),
       throwsA(isA<FormatException>()),
     );
+  });
+  test('Google login rejects admin accounts and signs out', () async {
+    final google = FakeGoogleIdentity();
+    final api = apiWith(
+      (request) =>
+          request.path == '/google-login'
+              ? response({'token': 'backend-token', 'role': 'admin_apotek'})
+              : response({
+                'data': {'role': 'admin_apotek'},
+              }),
+    );
+
+    await expectLater(
+      AuthService(google: google, api: api).signInWithGoogle(),
+      throwsA(isA<FormatException>()),
+    );
+    expect(google.signOutCalls, 1);
   });
   test('unauthorized profile blocks login after token exchange', () async {
     final api = apiWith(

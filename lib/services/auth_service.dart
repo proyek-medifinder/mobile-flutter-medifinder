@@ -43,7 +43,11 @@ class NativeGoogleIdentity implements GoogleIdentityProvider {
       }
       return token;
     } on GoogleSignInException catch (error) {
-      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      // Android Credential Manager also reports some OAuth setup failures as canceled.
+      if (error.code == GoogleSignInExceptionCode.canceled &&
+          defaultTargetPlatform != TargetPlatform.android) {
+        return null;
+      }
       rethrow;
     }
   }
@@ -75,7 +79,13 @@ class AuthService {
       // Same contract as the web: Google ID token -> /google-login -> backend JWT.
       final session = await _api.loginWithGoogleToken(idToken);
       final profile = await _api.getProfile(session.token);
-      return session.withProfile(profile);
+      final verifiedSession = session.withProfile(profile);
+      if (verifiedSession.role != 'user') {
+        throw const FormatException(
+          'Login Google di aplikasi ini hanya tersedia untuk akun pelanggan.',
+        );
+      }
+      return verifiedSession;
     } catch (_) {
       try {
         await _google.signOut();

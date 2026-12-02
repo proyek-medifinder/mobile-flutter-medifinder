@@ -1,6 +1,7 @@
 import 'package:medifinder/page/widgets/appearance_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:medifinder/page/edit_profile.dart';
+import 'package:medifinder/page/order_history_page.dart';
 import 'package:medifinder/page/widgets/clinical_widgets.dart';
 import 'package:medifinder/page/widgets/logout_dialog.dart';
 import 'package:medifinder/page/widgets/auth/forgot_password_sheet.dart';
@@ -67,39 +68,42 @@ class _ProfileTabState extends State<ProfileTab> {
     String subtitle,
     VoidCallback onTap, {
     bool arrow = true,
-  }) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    leading: Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppUi.colors(context).softTeal,
-        borderRadius: BorderRadius.circular(14),
+  }) => Material(
+    type: MaterialType.transparency,
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      leading: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: AppUi.colors(context).softTeal,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(icon, color: AppUi.colors(context).primaryText, size: 22),
       ),
-      child: Icon(icon, color: AppUi.colors(context).primaryText, size: 22),
-    ),
-    title: Text(
-      title,
-      style: AppUi.text(fontSize: 14, fontWeight: FontWeight.w600),
-    ),
-    subtitle:
-        subtitle.isEmpty
-            ? null
-            : Text(
-              subtitle,
-              style: AppUi.text(
-                fontSize: 12,
-                color: AppUi.colors(context).secondary,
+      title: Text(
+        title,
+        style: AppUi.text(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+      subtitle:
+          subtitle.isEmpty
+              ? null
+              : Text(
+                subtitle,
+                style: AppUi.text(
+                  fontSize: 12,
+                  color: AppUi.colors(context).secondary,
+                ),
               ),
-            ),
-    trailing:
-        arrow
-            ? Icon(
-              Icons.chevron_right_rounded,
-              size: 21,
-              color: AppUi.colors(context).secondary,
-            )
-            : null,
-    onTap: onTap,
+      trailing:
+          arrow
+              ? Icon(
+                Icons.chevron_right_rounded,
+                size: 21,
+                color: AppUi.colors(context).secondary,
+              )
+              : null,
+      onTap: onTap,
+    ),
   );
   @override
   Widget build(BuildContext context) {
@@ -195,6 +199,21 @@ class _ProfileTabState extends State<ProfileTab> {
                     'Data Diri',
                     'Nama tampilan dan informasi akun',
                     _edit,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const SectionHeading('Pesanan'),
+                ContentPanel(
+                  padding: 0,
+                  child: _tile(
+                    Icons.receipt_long_outlined,
+                    'Riwayat Pesanan',
+                    'Lihat pesanan dan status pembayaran',
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OrderHistoryPage(),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

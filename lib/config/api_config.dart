@@ -22,6 +22,12 @@ class ApiConfig {
     }
 
     final normalized = path.startsWith('/') ? path.substring(1) : path;
+    if (normalized.startsWith('uploads/')) {
+      return '$host/$normalized';
+    }
+    if (normalized.startsWith('public/')) {
+      return '$host/$normalized';
+    }
     return '$host/storage/$normalized';
   }
 }

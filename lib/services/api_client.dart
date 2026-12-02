@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:medifinder/config/api_config.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:medifinder/services/auth_session_store.dart';
 
 class ApiClient {
   final Dio dio;
@@ -17,14 +17,20 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final prefs = await SharedPreferences.getInstance();
-          final token = prefs.getString('auth_token');
+          final token = await AuthSessionStore.getStoredToken();
 
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
 
           handler.next(options);
+        },
+        onError: (DioException error, handler) async {
+          // Tangani token kedaluwarsa atau tidak valid (401 Unauthorized) demi keamanan akun
+          if (error.response?.statusCode == 401) {
+            await AuthSessionStore.removeStoredToken();
+          }
+          handler.next(error);
         },
       ),
     );

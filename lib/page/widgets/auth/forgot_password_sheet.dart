@@ -1,6 +1,7 @@
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:medifinder/page/widgets/auth/auth_widgets.dart';
+import 'package:medifinder/page/widgets/auth/captcha_dialog.dart';
 import 'package:medifinder/services/auth_api_service.dart';
 
 Future<void> showForgotPasswordSheet(
@@ -40,6 +41,11 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
   Future<void> _send() async {
     if (_busy || !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+
+    // Verifikasi CAPTCHA sebelum request reset link untuk mencegah spam
+    final verified = await showSliderCaptchaDialog(context);
+    if (!verified) return;
+
     setState(() {
       _busy = true;
       _error = null;

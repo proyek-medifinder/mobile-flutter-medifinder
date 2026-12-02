@@ -226,6 +226,8 @@ class AppColors {
       error,
       errorSurface,
       success;
+  // Kompatibilitas dengan kode lama yang menggunakan .border
+  Color get border => line;
   static const light = AppColors(
     isDark: false,
     background: Color(0xFFF7FBF9),

@@ -1,8 +1,10 @@
 import 'package:medifinder/page/widgets/appearance_picker.dart';
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Tokens from the supplied Clinical Clarity / Stitch authentication designs.
 class AuthDesign {
@@ -428,6 +430,22 @@ class AuthNotice extends StatelessWidget {
 String friendlyAuthError(Object error) {
   // API errors are handled by the screens; never print credentials or raw tokens.
   if (error is FormatException) return error.message.toString();
+  if (error is GoogleSignInException) {
+    if (error.code == GoogleSignInExceptionCode.canceled) {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return 'Proses masuk Google dibatalkan atau gagal. Jika ini terjadi '
+            'setelah memilih akun, periksa konfigurasi OAuth Android aplikasi.';
+      }
+      return 'Proses masuk Google dibatalkan.';
+    }
+    final detail = error.description ?? error.code.name;
+    if (error.code == GoogleSignInExceptionCode.clientConfigurationError ||
+        error.code == GoogleSignInExceptionCode.providerConfigurationError) {
+      return 'Konfigurasi login Google belum sesuai. Periksa OAuth Client ID '
+          'dan, untuk Android, nama paket serta SHA-1 sertifikat aplikasi.';
+    }
+    return 'Gagal masuk Google [$detail]. Pastikan akun sudah didaftarkan di Google Cloud.';
+  }
   if (error is DioException) {
     final data = error.response?.data;
     if (data is Map) {
@@ -437,6 +455,9 @@ String friendlyAuthError(Object error) {
     if (error.response?.statusCode == 429) {
       return 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.';
     }
+    if (error.response?.statusCode != null) {
+      return 'Server error (${error.response?.statusCode}): Gagal menghubungkan akun Google ke backend.';
+    }
   }
-  return 'Belum bisa terhubung. Periksa koneksi, lalu coba lagi.';
+  return 'Belum bisa terhubung: $error';
 }

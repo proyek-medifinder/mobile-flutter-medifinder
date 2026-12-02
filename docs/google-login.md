@@ -22,7 +22,7 @@ Firebase Authentication, inisialisasi Firebase, dependensi Firebase, dan plugin 
 | Endpoint profil | `GET /me` |
 | Web OAuth Client ID / audience backend | `539021546127-kj6icorqjdrouo9n31tla5r2tcl90e7r.apps.googleusercontent.com` |
 | Package Android | `com.example.medifinder` |
-| SHA-1 debug pada komputer ini | `F4:56:A2:38:73:83:58:06:5E:FA:17:9A:55:16:0B:F1:8D:23:B4:16` |
+| SHA-1 APK debug lokal yang diperiksa | `E1:AE:DB:2A:63:47:41:25:1D:E9:97:45:81:31:93:89:8D:1D:A7:E4` |
 
 Client ID adalah identitas publik aplikasi. Client secret OAuth tidak digunakan di aplikasi Flutter.
 
@@ -36,7 +36,7 @@ Client ID adalah identitas publik aplikasi. Client secret OAuth tidak digunakan 
 
 Registrasi Google Cloud harus diperiksa pada akun pemilik proyek; perubahan kode dan tes tiruan tidak membuktikan bahwa pasangan package/SHA sudah terdaftar di Google Cloud. Akun, pemilih Google native, dan akses end-to-end perlu diuji pada emulator/perangkat Android yang memiliki Google Play services.
 
-Jika memakai signing key berbeda (mesin lain, CI, release, atau Play App Signing), daftarkan SHA-1 dari sertifikat penandatangan build tersebut. Fingerprint di atas diperiksa dari debug keystore komputer ini, bukan dari sertifikat produksi.
+Jika memakai signing key berbeda (mesin lain, CI, release, atau Play App Signing), daftarkan SHA-1 dari sertifikat penandatangan build tersebut. Fingerprint di atas diperiksa dari APK debug lokal dan cocok dengan debug keystore saat ini.
 
 Untuk melihat ulang fingerprint debug:
 

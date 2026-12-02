@@ -110,10 +110,14 @@ class AuthApiService {
   Future<AuthSession> loginWithGoogleToken(String token) async {
     final response = await _dio.post('/google-login', data: {'token': token});
 
-    return _parseSession(response.data);
+    return _parseSession(response.data, fallbackRole: '');
   }
 
-  AuthSession _parseSession(dynamic data, {String? fallbackEmail}) {
+  AuthSession _parseSession(
+    dynamic data, {
+    String? fallbackEmail,
+    String fallbackRole = 'user',
+  }) {
     final root = _asMap(data);
     final payload = _firstMap(root, const ['data', 'result', 'user']) ?? root;
     final nestedUser = _firstMap(payload, const ['user', 'profile']);
@@ -166,7 +170,7 @@ class AuthApiService {
       role:
           _firstString(payload, const ['role']) ??
           _firstString(root, const ['role']) ??
-          'user',
+          fallbackRole,
       raw: root,
     );
   }

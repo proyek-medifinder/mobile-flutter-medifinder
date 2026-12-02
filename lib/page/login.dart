@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:medifinder/page/home.dart';
 import 'package:medifinder/page/register.dart';
 import 'package:medifinder/page/widgets/auth/auth_widgets.dart';
+import 'package:medifinder/page/widgets/auth/captcha_dialog.dart';
 import 'package:medifinder/page/widgets/auth/forgot_password_sheet.dart';
 import 'package:medifinder/services/auth_api_service.dart';
 import 'package:medifinder/services/auth_service.dart';
@@ -25,7 +26,11 @@ class _LoginState extends State<Login> {
   late final AuthApiService _api = widget.api ?? AuthApiService();
   late final AuthService _auth = widget.auth ?? AuthService(api: _api);
   bool _hidden = true, _remember = true, _busy = false, _googleBusy = false;
+  bool _captchaVerified = false;
+  bool _showCaptchaError = false;
   String? _error, _notice;
+  int _failedAttempts = 0;
+  DateTime? _lockedUntil;
   bool get _working => _busy || _googleBusy;
 
   @override
@@ -68,6 +73,24 @@ class _LoginState extends State<Login> {
     if (_working) return;
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
+
+    if (_lockedUntil != null && DateTime.now().isBefore(_lockedUntil!)) {
+      final remaining = _lockedUntil!.difference(DateTime.now()).inSeconds;
+      setState(() {
+        _error = 'Terlalu banyak percobaan gagal. Silakan tunggu $remaining detik lagi.';
+      });
+      return;
+    }
+
+    // Validasi verifikasi CAPTCHA inline yang ada di halaman
+    if (!_captchaVerified) {
+      setState(() {
+        _showCaptchaError = true;
+        _error = 'Silakan selesaikan verifikasi puzzle di bawah terlebih dahulu.';
+      });
+      return;
+    }
+
     setState(() {
       _busy = true;
       _error = null;
@@ -79,9 +102,22 @@ class _LoginState extends State<Login> {
         password: _password.text,
       );
       final profile = await _api.getProfile(session.token);
+      _failedAttempts = 0;
+      _lockedUntil = null;
       await _finish(session.withProfile(profile), 'password');
     } catch (error) {
-      if (mounted) setState(() => _error = friendlyAuthError(error));
+      _failedAttempts++;
+      if (_failedAttempts >= 5) {
+        _lockedUntil = DateTime.now().add(const Duration(seconds: 30));
+        if (mounted) {
+          setState(() {
+            _error =
+                'Terlalu banyak percobaan gagal. Akun dilindungi sementara selama 30 detik.';
+          });
+        }
+      } else if (mounted) {
+        setState(() => _error = friendlyAuthError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -276,7 +312,23 @@ class _LoginState extends State<Login> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
+                  InlineCaptcha(
+                    hasError: _showCaptchaError && !_captchaVerified,
+                    onVerified: (verified) {
+                      setState(() {
+                        _captchaVerified = verified;
+                        if (verified) {
+                          _showCaptchaError = false;
+                          if (_error ==
+                              'Silakan selesaikan verifikasi puzzle di bawah terlebih dahulu.') {
+                            _error = null;
+                          }
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   AuthPrimaryButton(
                     label: 'Masuk ke Akun',
                     onPressed: _working ? null : _login,

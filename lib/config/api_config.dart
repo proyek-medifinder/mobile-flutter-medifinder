@@ -1,7 +1,7 @@
 class ApiConfig {
   static const String host = String.fromEnvironment(
     'MEDIFINDER_API_BASE',
-    defaultValue: 'http://192.168.1.4:8000',
+    defaultValue: 'https://medifinder-backend-production.up.railway.app',
   );
   static const String apiBase = host;
   static const String authHost = host;
@@ -28,6 +28,6 @@ class ApiConfig {
     if (normalized.startsWith('public/')) {
       return '$host/$normalized';
     }
-    return '$host/uploads/$normalized';
+    return '$host/storage/$normalized';
   }
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:medifinder/page/cart_page.dart';
 import 'package:medifinder/page/chatbot.dart';
 import 'package:medifinder/page/detail_apotek1.dart';
 import 'package:medifinder/page/widgets/apotek_card.dart';
 import 'package:medifinder/page/widgets/clinical_widgets.dart';
+import 'package:medifinder/providers/cart_provider.dart';
 import 'package:medifinder/services/medicine_catalog.dart';
 import 'package:medifinder/theme/app_ui.dart';
 
@@ -205,15 +207,61 @@ class _ObatTabState extends ConsumerState<ObatTab> {
   }
 }
 
-class MedicineCatalogCard extends StatefulWidget {
+class MedicineCatalogCard extends ConsumerStatefulWidget {
   const MedicineCatalogCard({super.key, required this.offers});
   final List<MedicineOffer> offers;
   @override
-  State<MedicineCatalogCard> createState() => _MedicineCatalogCardState();
+  ConsumerState<MedicineCatalogCard> createState() =>
+      _MedicineCatalogCardState();
 }
 
-class _MedicineCatalogCardState extends State<MedicineCatalogCard> {
+class _MedicineCatalogCardState extends ConsumerState<MedicineCatalogCard> {
   bool _expanded = false;
+
+  Future<void> _addToCart(MedicineOffer o) async {
+    if (o.medicine.id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ID obat tidak tersedia untuk ditambahkan.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await ref.read(cartProvider.notifier).addItem(o.medicine.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${o.medicine.name} berhasil ditambahkan ke keranjang!'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1B8A5A),
+          action: SnackBarAction(
+            label: 'Lihat',
+            textColor: Colors.white,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              );
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceAll('Exception:', '').trim(),
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: AppUi.colors(context).error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final offers = widget.offers;
@@ -334,6 +382,27 @@ class _MedicineCatalogCardState extends State<MedicineCatalogCard> {
                             style: AppUi.text(
                               fontSize: 10,
                               color: AppUi.colors(context).secondary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          tooltip: 'Tambah ke keranjang',
+                          onPressed:
+                              o.medicine.stock <= 0
+                                  ? null
+                                  : () => _addToCart(o),
+                          icon: const Icon(
+                            Icons.add_shopping_cart_rounded,
+                            size: 17,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: AppUi.primary,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(36, 36),
+                            padding: const EdgeInsets.all(8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ),

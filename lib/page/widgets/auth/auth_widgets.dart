@@ -1,6 +1,7 @@
 import 'package:medifinder/page/widgets/appearance_picker.dart';
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -431,12 +432,17 @@ String friendlyAuthError(Object error) {
   if (error is FormatException) return error.message.toString();
   if (error is GoogleSignInException) {
     if (error.code == GoogleSignInExceptionCode.canceled) {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return 'Proses masuk Google dibatalkan atau gagal. Jika ini terjadi '
+            'setelah memilih akun, periksa konfigurasi OAuth Android aplikasi.';
+      }
       return 'Proses masuk Google dibatalkan.';
     }
     final detail = error.description ?? error.code.name;
     if (error.code == GoogleSignInExceptionCode.clientConfigurationError ||
         error.code == GoogleSignInExceptionCode.providerConfigurationError) {
-      return 'Login Google gagal (Developer Error / Code 10): SHA-1 laptop Anda belum didaftarkan di Google Cloud Console.';
+      return 'Konfigurasi login Google belum sesuai. Periksa OAuth Client ID '
+          'dan, untuk Android, nama paket serta SHA-1 sertifikat aplikasi.';
     }
     return 'Gagal masuk Google [$detail]. Pastikan akun sudah didaftarkan di Google Cloud.';
   }

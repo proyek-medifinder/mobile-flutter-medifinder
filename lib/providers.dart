@@ -3,6 +3,7 @@ import 'package:medifinder/services/api_client.dart';
 import 'package:medifinder/services/location_service.dart';
 import 'package:medifinder/services/produk_api.dart';
 import 'package:medifinder/services/chatbot_service.dart';
+import 'package:medifinder/services/cart_api_service.dart';
 import 'package:medifinder/utils/apotek_mapper.dart';
 
 // State lokasi user saat ini
@@ -89,4 +90,10 @@ final apotekDetailProvider =
 final chatbotServiceProvider = Provider<ChatbotApiService>((ref) {
   final client = ref.watch(apiClientProvider);
   return ChatbotApiService(client);
+});
+
+// 8. Provider Cart & Transaksi Service
+final cartApiServiceProvider = Provider<CartApiService>((ref) {
+  final client = ref.watch(apiClientProvider);
+  return CartApiService(client);
 });

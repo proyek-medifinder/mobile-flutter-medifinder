@@ -70,6 +70,7 @@ bool cekApakahBuka(String? jamOperasional, {bool jamBukaNullDiDB = false}) {
 
 class ObatViewData {
   const ObatViewData({
+    this.id = '',
     required this.name,
     required this.stock,
     this.imageUrl,
@@ -77,6 +78,7 @@ class ObatViewData {
     this.description,
   });
 
+  final String id;
   final String name;
   final int stock;
   final String? imageUrl;
@@ -84,6 +86,14 @@ class ObatViewData {
   final String? description;
 
   factory ObatViewData.fromMap(Map<String, dynamic> map) {
+    final obatId = _firstString(map, const [
+      'id',
+      'ID',
+      'obat_id',
+      'ObatID',
+      'id_obat',
+    ]) ?? '';
+
     final imagePath = _firstString(map, const [
       'gambar_obat',
       'foto_obat',
@@ -113,6 +123,7 @@ class ObatViewData {
     }();
 
     return ObatViewData(
+      id: obatId,
       name:
           _firstString(map, const [
             'nama_obat',

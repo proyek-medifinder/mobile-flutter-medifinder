@@ -1,5 +1,7 @@
 import 'package:medifinder/page/widgets/appearance_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:medifinder/page/cart_page.dart';
 import 'package:medifinder/page/tabs/chatbot_tab.dart';
 import 'package:medifinder/page/tabs/home_tab.dart';
 import 'package:medifinder/page/tabs/obat_tab.dart';
@@ -8,6 +10,7 @@ import 'package:medifinder/page/tabs/search_tab.dart';
 import 'package:medifinder/page/widgets/auth/auth_widgets.dart';
 import 'package:medifinder/page/widgets/clinical_widgets.dart';
 import 'package:medifinder/page/widgets/logout_dialog.dart';
+import 'package:medifinder/providers/cart_provider.dart';
 import 'package:medifinder/services/notification_permission_service.dart';
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,6 +98,26 @@ class _AppShellState extends State<AppShell> {
       ),
       actions: [
         const AppearanceButton(),
+        Consumer(
+          builder: (context, ref, _) {
+            final count = ref.watch(cartItemCountProvider);
+            return IconButton(
+              tooltip:
+                  count == 0 ? 'Buka keranjang' : 'Buka keranjang, $count item',
+              onPressed:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const CartPage()),
+                  ),
+              icon: Badge.count(
+                count: count,
+                isLabelVisible: count > 0,
+                backgroundColor: Colors.red.shade800,
+                textColor: Colors.white,
+                child: const Icon(Icons.shopping_cart_outlined),
+              ),
+            );
+          },
+        ),
         Padding(
           padding: const EdgeInsets.only(right: 18),
           child: IconButton(
@@ -116,7 +139,7 @@ class _AppShellState extends State<AppShell> {
               child: MediFinderLogo(width: 215),
             ),
             ...List.generate(
-              5,
+              labels.length,
               (i) => Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -208,7 +231,7 @@ class ClinicalBottomNav extends StatelessWidget {
         height: 76,
         child: Row(
           children: List.generate(
-            5,
+            _AppShellState.labels.length,
             (i) => Expanded(
               child: Semantics(
                 selected: i == index,

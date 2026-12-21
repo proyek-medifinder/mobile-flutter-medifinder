@@ -28,11 +28,6 @@ class LocationService {
   /// Cek izin & ambil koordinat perangkat saat ini
   static Future<Position?> getCurrentPosition() async {
     try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        return null;
-      }
-
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -44,6 +39,8 @@ class LocationService {
       if (permission == LocationPermission.deniedForever) {
         return null;
       }
+
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
 
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -61,37 +58,31 @@ class LocationService {
     try {
       final response = await _dio.get(
         'https://nominatim.openstreetmap.org/reverse',
-        queryParameters: {
-          'lat': lat,
-          'lon': lng,
-          'format': 'json',
-        },
+        queryParameters: {'lat': lat, 'lon': lng, 'format': 'json'},
       );
 
       final data = response.data;
       if (data is Map && data['address'] is Map) {
         final address = data['address'] as Map;
 
-        final kecamatan = (address['suburb'] ??
-                address['village'] ??
-                address['town'] ??
-                address['city_district'] ??
-                '')
-            .toString()
-            .trim();
+        final kecamatan =
+            (address['suburb'] ??
+                    address['village'] ??
+                    address['town'] ??
+                    address['city_district'] ??
+                    '')
+                .toString()
+                .trim();
 
-        final kota = (address['city'] ??
-                address['regency'] ??
-                address['county'] ??
-                '')
-            .toString()
-            .trim();
+        final kota =
+            (address['city'] ?? address['regency'] ?? address['county'] ?? '')
+                .toString()
+                .trim();
 
         final provinsi = (address['state'] ?? '').toString().trim();
 
-        final parts = [kecamatan, kota, provinsi]
-            .where((p) => p.isNotEmpty)
-            .toList();
+        final parts =
+            [kecamatan, kota, provinsi].where((p) => p.isNotEmpty).toList();
 
         if (parts.isNotEmpty) {
           return parts.join(', ');
@@ -101,7 +92,7 @@ class LocationService {
       // Abaikan jika nominatim gagal / offline
     }
 
-    return 'Lokasi Terdeteksi (${lat.toStringAsFixed(3)}, ${lng.toStringAsFixed(3)})';
+    return 'Nama daerah belum tersedia';
   }
 
   /// Ambil lokasi lengkap (koordinat + nama)

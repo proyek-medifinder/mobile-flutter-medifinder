@@ -8,29 +8,58 @@ import 'package:medifinder/providers.dart';
 import 'package:medifinder/services/location_service.dart';
 import 'package:medifinder/theme/app_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:medifinder/services/notification_permission_service.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
-  const HomeTab({super.key, this.onNavigateTab});
+  const HomeTab({
+    super.key,
+    this.onNavigateTab,
+    this.requestNotification = false,
+  });
   final ValueChanged<int>? onNavigateTab;
+  final bool requestNotification;
   @override
   ConsumerState<HomeTab> createState() => _HomeTabState();
 }
 
-class _HomeTabState extends ConsumerState<HomeTab> {
+class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   String _name = '';
   int _filter = 0;
   String? _locationError;
+  bool _openAppSettings = false;
+  bool _openLocationSettings = false;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadName();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           ref.read(userLocationProvider) == null &&
           !ref.read(isLocationLoadingProvider)) {
-        _locate();
+        _locate().whenComplete(() {
+          if (mounted && widget.requestNotification) {
+            NotificationPermissionService.requestWithoutContext();
+          }
+        });
       }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        (_openAppSettings || _openLocationSettings)) {
+      _locate();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
@@ -55,21 +84,39 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   Future<void> _locate() async {
     if (ref.read(isLocationLoadingProvider)) return;
     ref.read(isLocationLoadingProvider.notifier).setLoading(true);
-    setState(() => _locationError = null);
+    final loadingNotifier = ref.read(isLocationLoadingProvider.notifier);
+    setState(() {
+      _locationError = null;
+      _openAppSettings = false;
+      _openLocationSettings = false;
+    });
     try {
-      final loc = await LocationService.fetchUserLocation();
+      final loc = await LocationService.fetchUserLocation().timeout(
+        const Duration(seconds: 30),
+      );
       if (!mounted) return;
       if (loc != null) {
         ref.read(userLocationProvider.notifier).setLocation(loc);
       } else {
-        setState(
-          () => _locationError = 'Aktifkan GPS dan izinkan akses lokasi.',
-        );
+        final permission = await Geolocator.checkPermission();
+        final enabled = await Geolocator.isLocationServiceEnabled();
+        if (!mounted) return;
+        setState(() {
+          _openAppSettings = permission == LocationPermission.deniedForever;
+          _openLocationSettings = !_openAppSettings && !enabled;
+          _locationError =
+              _openAppSettings
+                  ? 'Izinkan lokasi di pengaturan aplikasi.'
+                  : _openLocationSettings
+                  ? 'Aktifkan layanan lokasi perangkat.'
+                  : 'Lokasi belum tersedia. Coba lagi.';
+        });
       }
+    } catch (_) {
+      if (mounted)
+        setState(() => _locationError = 'Lokasi belum tersedia. Coba lagi.');
     } finally {
-      if (mounted) {
-        ref.read(isLocationLoadingProvider.notifier).setLoading(false);
-      }
+      loadingNotifier.setLoading(false);
     }
   }
 
@@ -222,9 +269,24 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           ),
                         ),
                         TextButton(
-                          onPressed: locating ? null : _locate,
+                          onPressed:
+                              locating
+                                  ? null
+                                  : () async {
+                                    if (_openAppSettings) {
+                                      await Geolocator.openAppSettings();
+                                    } else if (_openLocationSettings) {
+                                      await Geolocator.openLocationSettings();
+                                    } else {
+                                      await _locate();
+                                    }
+                                  },
                           child: Text(
-                            location == null ? 'Aktifkan' : 'Ubah',
+                            _openAppSettings || _openLocationSettings
+                                ? 'Pengaturan'
+                                : location == null
+                                ? 'Aktifkan'
+                                : 'Ubah',
                             style: AppUi.text(
                               fontSize: 11,
                               color: AppUi.colors(context).primaryText,

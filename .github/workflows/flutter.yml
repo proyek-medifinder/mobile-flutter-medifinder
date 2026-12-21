@@ -31,7 +31,7 @@ jobs:
         with:
           channel: stable
           # Keep CI on the same SDK version validated locally.
-          flutter-version: '3.29.2'
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Show Toolchain Versions

@@ -51,7 +51,7 @@ class _AppShellState extends State<AppShell> {
     _index = widget.initialIndex.clamp(0, 4);
     _visited.add(_index);
     _loadAvatar();
-    if (widget.requestPermissions) {
+    if (widget.requestPermissions && _index != 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) NotificationPermissionService.requestWithoutContext();
       });
@@ -72,7 +72,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _page(int i) => switch (i) {
-    0 => HomeTab(onNavigateTab: _navigate),
+    0 => HomeTab(
+      onNavigateTab: _navigate,
+      requestNotification:
+          widget.requestPermissions && widget.initialIndex == 0,
+    ),
     1 => const SearchTab(),
     2 => const ChatbotTab(),
     3 => ObatTab(onNavigateTab: _navigate),
